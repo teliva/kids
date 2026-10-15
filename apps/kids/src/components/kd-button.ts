@@ -74,6 +74,13 @@ export class KdButton extends LitElement {
       transform: scale(0.96);
     }
 
+    /* Same ring as other kids controls, in place of the browser's outline */
+    button:not(:disabled):focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px
+        color-mix(in srgb, var(--kd-color-brand) 35%, transparent);
+    }
+
     :host([pill]) button {
       border-radius: var(--kd-radius-pill);
     }

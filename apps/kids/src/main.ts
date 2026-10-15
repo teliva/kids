@@ -8,7 +8,6 @@ import './components/kd-spinner.js';
 import './components/kd-toast.js';
 import './components/kd-input.js';
 import './components/kd-switch.js';
-import './components/kd-swatch.js';
 import './components/kd-tab.js';
 import './components/kd-accordion-item.js';
-import './components/kd-accordion.js';  
+import './components/kd-accordion.js';

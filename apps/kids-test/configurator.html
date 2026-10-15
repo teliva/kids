@@ -51,7 +51,9 @@
       display: flex;
       flex-direction: column;
       flex: 1;
-      min-height: 100%;
+      /* Fixed to the viewport so a long option list scrolls inside the drawer
+         rather than stretching the page */
+      height: 100%;
     }
 
     /* Toggle strip + drawer. Narrow (base): floats over the viewer's right
@@ -79,8 +81,10 @@
     /* Outer box only animates width and clips; .drawer-content keeps a fixed
        width so the accordion doesn't reflow mid-slide */
     .drawer {
-      /* Fill the column so the open-drawer shadow runs full height */
-      flex: 1 0 auto;
+      /* Fill the column so the open-drawer shadow runs full height; min-height 0
+         lets it shrink below its content so .drawer-content can scroll */
+      flex: 1 1 0;
+      min-height: 0;
       position: relative;
       width: var(--drawer-width);
       overflow: hidden;
@@ -102,12 +106,58 @@
     .drawer-content {
       box-sizing: border-box;
       width: var(--drawer-width);
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      overscroll-behavior: contain;
       /* Stays visible until the collapse finishes; keeps hidden controls out of tab order */
       transition: visibility 0.2s;
     }
 
+    /* The scrollbar's room is kept inside each item's content, not as a
+       drawer-wide gutter: headers and dividers run to the edge, while the
+       content stays one width whether or not the scrollbar shows, so opening
+       a section that overflows doesn't resize the swatch grid.
+       --scrollbar-width is measured by the script below (0 for overlay bars) */
+    .drawer-content kd-accordion-item::part(content) {
+      box-sizing: border-box;
+      width: calc(var(--drawer-width) - var(--scrollbar-width, 0px));
+    }
+
     .drawer.collapsed .drawer-content {
       visibility: hidden;
+    }
+
+    /* Canvas overlay, bottom-left: clear of the drawer, which floats over the
+       viewer's right edge on narrow screens */
+    .canvas-actions {
+      position: absolute;
+      left: var(--kd-space-layout-gap-md);
+      bottom: var(--kd-space-layout-gap-md);
+      z-index: 1;
+    }
+
+    .canvas-actions kd-button {
+      background-color: var(--kd-color-background);
+      border-radius: var(--kd-radius-md);
+    }
+
+    .canvas-actions kd-button[hidden] {
+      display: none;
+    }
+
+    /* Focus targets for scripts, not tab stops */
+    .app:focus,
+    .drawer-content:focus {
+      outline: none;
+    }
+
+    .toast-undo {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--kd-space-component-gap-sm);
     }
 
     .option-panel {
@@ -141,6 +191,7 @@
       display: flex;
       flex-direction: row;
       flex: 1;
+      min-height: 0;
     }
 
     .drawer-header {
@@ -172,20 +223,284 @@
       font-size: var(--kd-font-size-sm);
     }
 
-    /* Fill the panel width: as many fixed-size columns as fit, with leftover
-       space spread between them so both edges line up with the padding.
-       Narrower phone drawers get fewer columns. */
-    .swatch-grid {
-      --swatch-size: 60px;
-      align-self: stretch;
-      display: grid;
-      grid-template-columns: repeat(auto-fill, var(--swatch-size));
-      justify-content: space-between;
-      gap: var(--kd-space-2);
+    /* Configurator components, registered by configurator.js after main.js */
+    kd-swatch:not(:defined),
+    kd-swatch-group:not(:defined) {
+      visibility: hidden;
     }
 
-    .swatch-grid kd-swatch {
-      --size: var(--swatch-size);
+    /* kd-swatch-group (fill) sizes swatches to four equal columns */
+    .swatch-grid {
+      --kd-swatch-group-columns: 4;
+      /* More room down than across: each swatch has its name under it */
+      --kd-swatch-group-row-gap: var(--kd-space-3);
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    /* Accordion header: name left, current choice or badge right */
+    .option-header {
+      display: flex;
+      align-items: center;
+      gap: var(--kd-space-component-gap-sm);
+      width: 100%;
+    }
+
+    /* The choice gives way first, so the name never wraps */
+    .option-header > :first-child {
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .option-status {
+      display: flex;
+      min-width: 0;
+      margin-inline-start: auto;
+    }
+
+    /* The choice summarises a closed section; once open, the grid's caption
+       and checked swatch say it instead */
+    kd-accordion-item[open] .option-choice {
+      display: none;
+    }
+
+    .option-choice {
+      overflow: hidden;
+      color: var(--kd-color-gray-60);
+      font-size: var(--kd-font-size-sm);
+      font-weight: normal;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Drill-down menu inside each accordion item */
+    .drill-level {
+      display: flex;
+      flex-direction: column;
+      gap: var(--kd-space-layout-gap-sm);
+    }
+
+    .drill-level[data-direction] {
+      animation: drill-in 0.18s ease-out;
+    }
+
+    .drill-level[data-direction="back"] {
+      --drill-from: -0.75rem;
+    }
+
+    @keyframes drill-in {
+      from {
+        opacity: 0;
+        transform: translateX(var(--drill-from, 0.75rem));
+      }
+    }
+
+    /* Back and the level name. Sticks to the top of the drawer's scroll so
+       Back stays reachable in long lists; the opaque background hides the
+       options scrolling under it */
+    .drill-nav {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: var(--kd-space-1);
+      min-height: var(--kd-space-component-height-sm);
+      background-color: var(--kd-color-background);
+    }
+
+    .drill-back,
+    .drill-reset {
+      flex-shrink: 0;
+    }
+
+    /* Pull the buttons' own padding out past the edges, so the Back arrow
+       lines up with the grid's left edge and the Reset and Filter icons and
+       labels with its right edge */
+    .drill-back {
+      margin-inline-start: calc((var(--kd-space-component-height-sm) - 1.25rem) / -2);
+    }
+
+    .drill-reset,
+    .drill-filter-toggle {
+      margin-inline-end: calc(-1 * (var(--kd-space-component-padding-md-y) + 1px));
+    }
+
+    /* Continue, right-aligned. A long "Continue to …" wraps rather than
+       overflowing the drawer */
+    .drill-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--kd-space-component-gap-sm);
+    }
+
+    .drill-continue {
+      margin-inline-start: auto;
+    }
+
+    .drill-nav[hidden],
+    .drill-footer[hidden] {
+      display: none;
+    }
+
+    /* Wraps the svg plus the button's hidden name; kd-button sizes this span */
+    .drill-icon svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Long names end in an ellipsis rather than pushing Reset off the row */
+    .drill-title {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      font-size: var(--kd-font-size-sm);
+      line-height: var(--kd-line-height-snug);
+      color: var(--kd-color-gray-90);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .drill-title > span {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* The path to this level, e.g. "Grade-In › Grade L › Cortina Leather" */
+    .drill-path {
+      font-size: var(--kd-font-size-xs, 0.75rem);
+      color: var(--kd-color-gray-60);
+    }
+
+    .drill-list {
+      display: flex;
+      flex-direction: column;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .drill-row {
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      gap: var(--kd-space-component-gap-sm);
+      width: 100%;
+      min-height: var(--kd-space-component-height-md);
+      padding-block: var(--kd-space-component-padding-sm-y);
+      padding-inline: var(--kd-space-component-padding-sm-x);
+      font: inherit;
+      font-size: var(--kd-font-size-md);
+      text-align: start;
+      color: var(--kd-color-gray-90);
+      background: transparent;
+      border: 0;
+      border-radius: var(--kd-radius-md);
+      cursor: pointer;
+    }
+
+    .drill-row:hover {
+      background-color: var(--kd-color-gray-10);
+    }
+
+    .drill-row:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--kd-color-brand) 35%, transparent);
+    }
+
+    .drill-row-label {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* Marks the branch the choice lies down; its name is visually hidden */
+    .drill-row-dot {
+      flex-shrink: 0;
+      width: 0.5rem;
+      height: 0.5rem;
+      border-radius: var(--kd-radius-full);
+      background-color: var(--kd-color-brand);
+      visibility: hidden;
+    }
+
+    .drill-row[data-on-path] .drill-row-dot {
+      visibility: visible;
+    }
+
+    /* Selected choice: tint and weight, so it reads without relying on the check */
+    .drill-row[aria-checked="true"] {
+      font-weight: 600;
+      background-color: color-mix(in srgb, var(--kd-color-brand) 8%, transparent);
+    }
+
+    .drill-row[aria-checked="true"]:hover {
+      background-color: color-mix(in srgb, var(--kd-color-brand) 12%, transparent);
+    }
+
+    .drill-row svg {
+      flex-shrink: 0;
+      width: 1.125rem;
+      height: 1.125rem;
+      color: var(--kd-color-gray-50);
+    }
+
+    .drill-row-check {
+      visibility: hidden;
+    }
+
+    .drill-row[aria-checked="true"] .drill-row-check {
+      visibility: visible;
+      color: var(--kd-color-brand);
+    }
+
+    /* Filter above the swatch grid: count and button right, field below */
+    .drill-swatches,
+    .drill-filter {
+      display: flex;
+      flex-direction: column;
+      gap: var(--kd-space-component-gap-sm);
+    }
+
+    /* Count left, Filter right */
+    .drill-filter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--kd-space-component-gap-sm);
+    }
+
+    .drill-filter-count {
+      font-size: var(--kd-font-size-sm);
+      color: var(--kd-color-gray-60);
+    }
+
+    .drill-filter-field[hidden],
+    .drill-swatches kd-swatch-group[hidden],
+    .drill-empty[hidden] {
+      display: none;
+    }
+
+    .drill-empty {
+      margin: 0;
+      color: var(--kd-color-gray-60);
+      font-size: var(--kd-font-size-sm);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .drill-level[data-direction] {
+        animation: none;
+      }
     }
 
     /* Narrow (base): rail runs as a row between viewer and panel */
@@ -249,12 +564,19 @@
 
 
 
-      <div id="app" class="app">
-
-
-
-
-
+      <!-- tabindex -1: focus lands here after Reset all hides itself -->
+      <div id="app" class="app" tabindex="-1">
+        <div class="canvas-actions">
+          <kd-button id="reset-all" variant="neutral" appearance="outline" size="sm" hidden>
+            <svg slot="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+              class="lucide lucide-rotate-ccw lucide-icon customizable" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+              <path d="M3 3v5h5"></path>
+            </svg>
+            <span slot="label">Reset all options</span>
+          </kd-button>
+        </div>
       </div>
       <div class="drawer-dock">
         <div class="drawer-toolbar">
@@ -279,45 +601,11 @@
         <div class="drawer-container">
 
           <div class="drawer" id="drawer">
-            <div class="drawer-content">
-              <kd-accordion>
-                <kd-accordion-item open>
-                  <span slot="header" style="display:flex; width:100%">
-                    Fabric <kd-badge variant="warning" pill style="margin-inline-start:auto">Incomplete</kd-badge>
-                  </span>
-                  <div class="option-panel">
-                    <div class="drawer-header">
-                      <h2>Fabric</h2>
-                    </div>
-                    <div class="swatch-grid" role="radiogroup" aria-label="Fabric finish">
-                      <kd-swatch value="kfi_1504" label="Ballistic Blue" checked
-                        src="https://kits.kisp.com/swatch/kfi_1504/BB(U)-sm.jpg"></kd-swatch>
-                      <kd-swatch value="kfi_1505" label="Forest Green"
-                        src="https://kits.kisp.com/swatch/kfi_1504/FG(U)-sm.jpg"></kd-swatch>
-                      <kd-swatch value="kfi_1506" label="Slate Gray"
-                        src="https://kits.kisp.com/swatch/kfi_1504/SG(U)-sm.jpg"></kd-swatch>
-                      <kd-swatch value="kfi_1507" label="Charcoal"
-                        src="https://kits.kisp.com/swatch/kfi_1504/CH(U)-sm.jpg"></kd-swatch>
-                      <kd-swatch value="kfi_1508" label="Sandstone"
-                        src="https://kits.kisp.com/swatch/kfi_1504/SS(U)-sm.jpg"></kd-swatch>
-                      <kd-swatch value="kfi_1509" label="Broken link demo"
-                        src="https://kits.kisp.com/does-not-exist.jpg">
-                      </kd-swatch>
-                    </div>
-                  </div>
-                </kd-accordion-item>
-                <kd-accordion-item>
-                  <span slot="header" style="display:flex; width:100%">
-                    Frame <kd-badge variant="success" size="sm" pill style="margin-inline-start:auto">
-                      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                        aria-hidden="true">
-                        <path d="M20 6 9 17l-5-5"></path>
-                      </svg>
-                    </kd-badge>
-                  </span>
-                </kd-accordion-item>
-              </kd-accordion>
+            <div class="drawer-content" tabindex="-1">
+              <!-- Items are built from data/ by configurator-main.js -->
+              <!-- Names the section for heading navigation; the accordion headers are h3s -->
+              <h2 class="visually-hidden">Options</h2>
+              <kd-accordion></kd-accordion>
             </div>
           </div>
         </div>
@@ -426,6 +714,13 @@
 
 
   <script>
+    // Classic scrollbars take width (about 15px on Windows); overlay ones don't
+    const probe = document.createElement('div');
+    probe.style.cssText = 'position:absolute;visibility:hidden;width:100px;overflow-y:scroll';
+    document.body.append(probe);
+    document.documentElement.style.setProperty('--scrollbar-width', `${probe.offsetWidth - probe.clientWidth}px`);
+    probe.remove();
+
     const sidePanel = document.querySelector('.drawer');
     const panelToggleBtn = document.getElementById('panel-toggle-btn');
 
@@ -500,15 +795,6 @@
     const narrowQuery = window.matchMedia('(max-width: 47.99em)');
     setCollapsed(narrowQuery.matches);
     narrowQuery.addEventListener('change', (event) => setCollapsed(event.matches));
-
-    // Swatch radios live in separate shadow roots, so enforce exclusive selection here
-    const swatchGrid = document.querySelector('.swatch-grid');
-
-    swatchGrid.addEventListener('kd-change', (event) => {
-      swatchGrid.querySelectorAll('kd-swatch').forEach((swatch) => {
-        swatch.checked = swatch === event.target;
-      });
-    });
   </script>
 </body>
 

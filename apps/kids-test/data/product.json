@@ -1,0 +1,48 @@
+{
+  "vendorCode": "KFI",
+  "catalogCode": "KFI",
+  "modelNumber": "1310FB",
+  "description": "Evolve; Side / Guest Chair; Armless; Upholstered Seat; Upholstered Back; Steel Frame",
+  "enhancedDescription": "Evolve; Side / Guest Chair; Armless; Upholstered Seat; Upholstered Back; Steel Frame",
+  "lineartURL": "https://www30.kisp.com/lineart/kfi_31809/1310fb_kfi.gif",
+  "symbolURL": "https://www30.kisp.com/mibx/kfi_31809/1310fb_kfi.zip",
+  "productWebApiURL": "https://www41.kisp.com/KiTSWebApi/api/v1/products/186000056",
+  "optionWebApiURL": "https://www41.kisp.com/KiTSWebApi/api/v1/products/186000056/options",
+  "catalog": {
+    "vendorCode": "KFI",
+    "catalogCode": "KFI",
+    "catalogName": "Kfi Studio",
+    "catalogRelease": "KFI STUDIO",
+    "currency": "USD",
+    "language": "EN",
+    "effectiveDate": "2025-04-09T21:45:21.833",
+    "catalogWebApiURL": "https://www41.kisp.com/KiTSWebApi/api/v1/catalogs/186000001",
+    "id": 186000001,
+    "manufacturer": {
+      "name": "KFI",
+      "manufacturerWebApiURL": "https://www41.kisp.com/KiTSWebApi/api/v1/manufacturers/44",
+      "id": 44,
+      "displayName": "KFI Seating",
+      "isPrimary": false,
+      "discontinued": false
+    },
+    "vendor": {
+      "vendorId": 79,
+      "vendorCode": "KFI",
+      "vendorName": "KFI Studios"
+    }
+  },
+  "price": [
+    {
+      "priceList": "2504",
+      "priceZone": 1,
+      "amount": 350.0000,
+      "priceZoneDescription": "$"
+    }
+  ],
+  "id": 186000056,
+  "symbol": "kfi_31809/1310fb_kfi",
+  "pckgCount": 1,
+  "pceProduct": false,
+  "weight": 0.0
+}
