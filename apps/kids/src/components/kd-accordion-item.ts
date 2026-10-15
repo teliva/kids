@@ -121,9 +121,14 @@ export class KdAccordionItem extends LitElement {
       visibility: visible;
     }
 
+    /* clip, not hidden: hidden would make this a scroll container and trap
+       position: sticky content inside it. Unlike hidden, clip doesn't zero the
+       grid item's automatic minimum, so min-width: 0 stops wide content from
+       stretching the panel past the item */
     .panel-inner {
+      min-width: 0;
       min-height: 0;
-      overflow: hidden;
+      overflow: clip;
     }
 
     .content {

@@ -289,6 +289,10 @@ export class KdButton extends LitElement {
     if (changedProperties.has("appearance") || changedProperties.has("variant")) {
       this.updateContrastColor();
     }
+    // Reflecting `disabled` fires formDisabledCallback after render() has read
+    // formDisabled, and Lit drops that change; render again with the new value.
+    // Without this a button disabled once never re-enables.
+    if (changedProperties.has("disabled")) this.requestUpdate();
   }
 
   private updateContrastColor = () => {
