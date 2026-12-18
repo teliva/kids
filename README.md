@@ -1,7 +1,6 @@
 ## Setup
 - This project has nodejs and npm depedency
-1. Install nodeks + npm
-2. 
+1. Install nodejs + npm
 ```
 npm ci
 ```
