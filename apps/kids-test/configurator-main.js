@@ -2,11 +2,12 @@ import './components/kd-swatch-group.js';
 import { DrillDown, indexGroups } from './option-tree.js';
 
 async function loadOptions() {
-  const [products, groups] = await Promise.all([
+  const [products, groups, product] = await Promise.all([
     fetch('data/product_options.json').then((r) => r.json()),
     fetch('data/group_options.json').then((r) => r.json()),
+    fetch('data/product.json').then((r) => r.json())
   ]);
-  return { products, groups };
+  return { products, groups, product};
 }
 
 // Header: product option name, then a status slot for the choice or a badge
@@ -134,10 +135,30 @@ function wireResetAll(button, accordion, entries) {
   sync();
 }
 
+// Canvas summary: model number and list price. The first price entry is the
+// list price; the currency comes from the catalog. Stays hidden without data.
+function renderProductSummary(summary, product) {
+  const listPrice = product?.price?.[0]?.amount;
+  if (!product?.modelNumber || listPrice == null) return;
+
+  const currency = product.catalog?.currency || 'USD';
+  const price = new Intl.NumberFormat(undefined, {
+    style: 'currency',
+    currency,
+    // "$350.00", not "US$350.00", in locales outside the currency's home
+    currencyDisplay: 'narrowSymbol',
+  }).format(listPrice);
+  summary.querySelector('[data-field="model"]').textContent = product.modelNumber;
+  summary.querySelector('[data-field="price"]').textContent = price;
+  summary.hidden = false;
+}
+
 // Loaded only by configurator.html; the guards keep it safe if the markup changes
 const accordion = document.querySelector('.drawer-content kd-accordion');
 if (accordion) {
-  loadOptions().then(({ products, groups }) => {
+  loadOptions().then(({ products, groups, product }) => {
+    const summary = document.getElementById('product-summary');
+    if (summary) renderProductSummary(summary, product);
     const { entries, flagIncomplete } = renderProductOptions(accordion, products, indexGroups(groups));
     const resetAll = document.getElementById('reset-all');
     if (resetAll) wireResetAll(resetAll, accordion, entries);

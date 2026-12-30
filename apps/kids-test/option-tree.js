@@ -23,6 +23,13 @@ export function swatchUrl(code) {
   return `${SWATCH_BASE}${code}-sm.jpg`;
 }
 
+// The code people know a swatch by: "kfi_1504/298-006(U)" → "298-006".
+// Drops the catalog folder and the trailing "(U)"-style marker.
+export function swatchCode(swatch) {
+  if (!swatch) return '';
+  return swatch.slice(swatch.lastIndexOf('/') + 1).replace(/\([^)]*\)$/, '');
+}
+
 // Swatch levels shorter than this get no filter; scanning beats typing there
 const FILTER_MIN_SWATCHES = 24;
 

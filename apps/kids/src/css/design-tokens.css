@@ -1,5 +1,5 @@
 :root {
-  --kd-color-brand: var(--kd-color-brand-40);
+  --kd-color-brand: var(--kd-color-brand-60);
 
   --kd-box-shadow-sm: calc(0 * 0.125rem) calc(0.5 * 0.125rem) calc(1.25 * 0.125rem) calc(0 * 0.125rem) rgb(0 0 0 / 0.3);
   --kd-box-shadow-md: calc(0 * 0.25rem) calc(0.5 * 0.25rem) calc(1.25 * 0.25rem) calc(0 * 0.25rem) rgb(0 0 0 / 0.3);
@@ -132,40 +132,40 @@
   --kd-color-green-hover: var(--kd-color-green-70);
   --kd-color-green-active: var(--kd-color-green-50);
 
-  --kd-color-brand-95: #edf3fe
-    /* oklch(96.332% 0.01639 264.05) */
+  --kd-color-brand-95: #dbfed9
+    /* oklch(96.332% 0.06172 143.41) */
   ;
-  --kd-color-brand-90: #d9e6fe
-    /* oklch(92.202% 0.03540 264.05) */
+  --kd-color-brand-90: #aafea7
+    /* oklch(92.202% 0.14175 143.41) */
   ;
-  --kd-color-brand-80: #b1cafc
-    /* oklch(83.811% 0.07596 264.05) */
+  --kd-color-brand-80: #64ec64
+    /* oklch(83.811% 0.21335 143.41) */
   ;
-  --kd-color-brand-70: #89aefb
-    /* oklch(75.435% 0.11913 264.05) */
+  --kd-color-brand-70: #44d047
+    /* oklch(75.435% 0.21335 143.41) */
   ;
-  --kd-color-brand-60: #6191fa
-    /* oklch(67.260% 0.16392 264.05) */
+  --kd-color-brand-60: #1eb629
+    /* oklch(67.655% 0.21335 143.41) */
   ;
-  --kd-color-brand-50: #2f68f8
-    /* oklch(57.024% 0.22369 264.05) */
+  --kd-color-brand-50: #17901f
+    /* oklch(57.024% 0.17901 143.41) */
   ;
-  --kd-color-brand-40: #0000ff
-    /* oklch(45.201% 0.31321 264.05) */
+  --kd-color-brand-40: #0f6e15
+    /* oklch(47.020% 0.14768 143.41) */
   ;
-  --kd-color-brand-30: #022bbc
-    /* oklch(39.723% 0.22396 264.05) */
+  --kd-color-brand-30: #09570f
+    /* oklch(39.723% 0.12484 143.41) */
   ;
-  --kd-color-brand-20: #011d8f
-    /* oklch(32.230% 0.18351 264.05) */
+  --kd-color-brand-20: #054008
+    /* oklch(32.230% 0.10145 143.41) */
   ;
-  --kd-color-brand-10: #000566
-    /* oklch(23.647% 0.15615 264.05) */
+  --kd-color-brand-10: #022703
+    /* oklch(23.647% 0.07480 143.41) */
   ;
-  --kd-color-brand-05: #000247
-    /* oklch(18.480% 0.12245 264.05) */
+  --kd-color-brand-05: #011901
+    /* oklch(18.480% 0.05897 143.41) */
   ;
-  --kd-color-brand-key: 40;
+  --kd-color-brand-key: 60;
   --kd-color-brand-hover: var(--kd-color-brand-50);
   --kd-color-brand-active: var(--kd-color-brand-30);
 

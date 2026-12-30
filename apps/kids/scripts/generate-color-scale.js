@@ -27,8 +27,11 @@
  *   node scripts/generate-color-scale.js "#004739" brand --mode=muted --write
  */
 
-const fs = require("fs");
-const path = require("path");
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const TINTS = ["95", "90", "80", "70", "60", "50", "40", "30", "20", "10", "05"];
 
